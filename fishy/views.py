@@ -525,7 +525,24 @@ class VenueCreateView(LoginRequiredMixin, CreateView):
 class VenueUpdateView(OwnerRequiredMixin, UpdateView):
     model = Venue
     template_name = 'fishy/venue_edit.html'
-    fields = ['wac', 'postcode']
+    fields = ['name', 'wac', 'postcode']
+
+    def form_valid(self, form):
+        # Same rule as New Venue: an angler can't have two venues of the
+        # same name (ignoring capitals and spaces at either end). This
+        # venue itself is left out, so changing just the capitals of its
+        # own name, e.g. "top lock" to "Top Lock", is allowed.
+        name = form.cleaned_data['name'].strip()
+        duplicate = (Venue.objects
+                     .filter(user=self.object.user, name__iexact=name)
+                     .exclude(pk=self.object.pk)
+                     .exists())
+        if duplicate:
+            form.add_error('name', f'You already have a venue called "{name}".')
+            return self.form_invalid(form)
+
+        form.instance.name = name
+        return super().form_valid(form)
 
 
 class VenueDeleteView(OwnerRequiredMixin, DeleteView):

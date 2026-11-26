@@ -9,6 +9,10 @@
             <div class="col-6">
                 <table class="table">
                     <tr>
+                        <td><label for="id_name">Name:</label></td>
+                        <td><input type="text" name="name" value="{{ form.name.value|default_if_none:'' }}" maxlength="25" required id="id_name"></td>
+                    </tr>
+                    <tr>
                         <td><label for="id_wac">WAC Water:</label></td>
                         <td><select name="wac" required id="id_wac">
                                  {% if venue.wac == 'N' %}
